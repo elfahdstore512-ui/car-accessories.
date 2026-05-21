@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الفهد لإكسسوارات السيارات | النسخة الاحترافية الفاخرة</title>
-    <link rel="icon" href="fahd.icon">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
     <meta name="description" content="متجر الفهد لزينة وإكسسوارات السيارات - وجهتك الأولى للحصول على أفضل وأحدث كماليات السيارات بجودة عالية وأسعار تنافسية">
     <meta name="keywords" content="اكسسوارات سيارات, زينة سيارات, كماليات السيارات, الفهد للسيارات, مرسيدس, بي ام دبليو, تويوتا">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1049,20 +1049,28 @@
             navigate(routeId) {
                 document.querySelectorAll('.route-view').forEach(el => el.style.display = 'none');
                 document.querySelectorAll('header nav ul li').forEach(li => li.classList.remove('active'));
-                
                 if(routeId === 'home') {
                     document.getElementById('view-home').style.display = 'block';
-                    document.querySelector('header nav ul li[data-target="home"]').classList.add('active');
+                    const el = document.querySelector('header nav ul li[data-target="home"]');
+                    if(el) el.classList.add('active');
                 } else if(routeId === 'catalog') {
                     document.getElementById('view-catalog').style.display = 'block';
                 } else if(routeId === 'checkout') {
                     document.getElementById('view-checkout').style.display = 'block';
                 } else if(routeId === 'admin') {
                     document.getElementById('view-admin').style.display = 'block';
-                    document.querySelector('header nav ul li[data-target="admin"]').classList.add('active');
-                    admin.refreshDashboardState();
+                    const el = document.querySelector('header nav ul li[data-target="admin"]');
+                    if(el) el.classList.add('active');
+                    if(typeof admin !== 'undefined') admin.refreshDashboardState();
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            syncRouteFromUrl() {
+                try {
+                    const hash = window.location.hash.replace('#','') || 'home';
+                    const valid = ['home','catalog','checkout','admin'];
+                    this.navigate(valid.includes(hash) ? hash : 'home');
+                } catch(e) { this.navigate('home'); }
             }
         }
         let router;
@@ -1269,7 +1277,7 @@
                     card.className = 'brand-premium-card';
                     card.onclick = () => this.bootBrandCatalogView(b.id);
                     card.innerHTML = `
-                        <div class="brand-img-wrap"><img src="${b.logo}" alt="Logo"></div>
+                        <div class="brand-img-wrap"><img src="${b.logo || 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?q=80&w=300'}" alt="Logo"></div>
                         <div class="brand-premium-meta">${this.currentLang === 'ar' ? b.name : b.id.toUpperCase() + ' Luxury Custom'}</div>
                     `;
                     container.appendChild(card);
@@ -1324,7 +1332,7 @@
                         <div class="prod-image-frame">
                             <div class="wishlist-trigger ${isWish}" onclick="ui.toggleWishlistItem('${prod.id}', this)"><i class="fa-solid fa-heart"></i></div>
                             <span class="prod-meta-tag">${prod.category}</span>
-                            <img src="${prod.img}">
+                            <img src="${prod.img || prod.image || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400'}">
                         </div>
                         <div class="prod-details-pane">
                             <h3 class="prod-title-text">${prod.name}</h3>
@@ -1371,7 +1379,7 @@
                         const card = document.createElement('div');
                         card.className = 'product-premium-card';
                         card.innerHTML = `
-                            <div class="prod-image-frame"><img src="${prod.img}"></div>
+                            <div class="prod-image-frame"><img src="${prod.img || prod.image || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400'}"></div>
                             <div class="prod-details-pane">
                                 <h3 class="prod-title-text">${prod.name}</h3>
                                 <p class="prod-desc-text">${prod.desc}</p>
@@ -1415,7 +1423,7 @@
                     const row = document.createElement('div');
                     row.className = 'cart-hardware-row';
                     row.innerHTML = `
-                        <img src="${prod.img}" class="cart-row-img">
+                        <img src="${prod.img || prod.image || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400'}" class="cart-row-img">
                         <div class="cart-row-meta">
                             <h4>${prod.name}</h4><p>${prod.price} ج.م</p>
                             <div class="cart-row-qty-ctrl">
@@ -1575,7 +1583,7 @@
                 const windowContent = document.getElementById('quickViewModalContent');
                 windowContent.innerHTML = `
                     <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:2.5rem; margin-top:1.5rem; flex-wrap:wrap;">
-                        <div style="background:#fff; border-radius:14px; padding:20px; display:flex; align-items:center; justify-content:center;"><img src="${prod.img}" style="max-width:100%; max-height:280px; object-fit:contain;"></div>
+                        <div style="background:#fff; border-radius:14px; padding:20px; display:flex; align-items:center; justify-content:center;"><img src="${prod.img || prod.image || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400'}" style="max-width:100%; max-height:280px; object-fit:contain;"></div>
                         <div>
                             <h2 style="font-size:2rem; font-weight:900; color:#fff; margin-bottom:1rem;">${prod.name}</h2>
                             <p style="color:var(--text-muted); font-size:1.05rem; margin-bottom:1.5rem; line-height:1.7;">${prod.desc}</p>
@@ -1696,7 +1704,7 @@
                 db.brands.forEach(b => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td><img src="${b.logo}" style="width:45px; height:45px; border-radius:8px; object-fit:cover;"></td>
+                        <td><img src="${b.logo || 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?q=80&w=300'}" style="width:45px; height:45px; border-radius:8px; object-fit:cover;"></td>
                         <td><strong>${b.name}</strong></td><td><span style="color:var(--accent); font-weight:700;">${b.category}</span></td>
                         <td>
                             <div style="display:flex; gap:10px;">
@@ -2045,7 +2053,7 @@
                 }
             }
 
-            handleProductFormSubmit(e) {
+            async handleProductFormSubmit(e) {
                 e.preventDefault();
                 const pId = 'prod-' + Math.floor(100000 + Math.random() * 900000);
                 const name = document.getElementById('newProdName').value.trim();
@@ -2055,17 +2063,55 @@
                 const cat = document.getElementById('newProdCategory').value;
                 const desc = document.getElementById('newProdDesc').value.trim();
                 const img = this.temporaryProductImageBase64 || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400";
-                
+
                 const pObj = { id: pId, name: name, brand: brand, price: price, oldPrice: oldPrice, category: cat, desc: desc, img: img };
+
+                // حفظ في localStorage أولاً
                 let prods = db.products; prods.push(pObj); db.save('products', prods);
+
+                // رفع على Supabase
+                if (window.supabaseClient) {
+                    try {
+                        const supabaseRow = {
+                            id: String(pId),
+                            name: String(name),
+                            price: Number(price) || 0,
+                            image: String(img),
+                            category: String(cat || ''),
+                            brand: String(brand || ''),
+                            product_desc: String(desc || ''),
+                            old_price: oldPrice ? Number(oldPrice) : null
+                        };
+                        const { error } = await window.supabaseClient
+                            .from('products')
+                            .insert([supabaseRow]);
+                        if (error) console.warn('Supabase insert error:', error.message);
+                        else ui.showToast('✅ تم حفظ المنتج في Supabase وسيظهر لكل الناس!');
+                    } catch(err) { console.warn('Supabase error:', err); }
+                } else {
+                    ui.showToast('تم بنجاح إدراج الأكسسوار وحفظه بالكامل في الكتالوج العام للموقع');
+                }
+
                 document.getElementById('productCreationForm').reset(); this.temporaryProductImageBase64 = null;
                 document.getElementById('productImagePreviewContainer').style.display = 'none';
-                ui.showToast('تم بنجاح إدراج الأكسسوار وحفظه بالكامل في الكتالوج العام للموقع');
                 this.refreshDashboardState();
             }
-            deleteProduct(id) {
+            async deleteProduct(id) {
                 if(confirm('هل أنت متأكد من رغبتك في حذف هذا المنتج وإزالته نهائياً من العرض والجرد؟')) {
+                    // حذف من localStorage
                     let prods = db.products.filter(p => p.id !== id); db.save('products', prods);
+
+                    // حذف من Supabase
+                    if (window.supabaseClient) {
+                        try {
+                            const { error } = await window.supabaseClient
+                                .from('products')
+                                .delete()
+                                .eq('id', id);
+                            if (error) console.warn('Supabase delete error:', error.message);
+                        } catch(err) { console.warn('Supabase delete error:', err); }
+                    }
+
                     ui.showToast('تم بنجاح حذف وإقصاء القطعة بالكامل من المخزون والكتالوج العام للموقع');
                     this.refreshDashboardState();
                 }
@@ -2181,5 +2227,90 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 }
 
 </script>
+    <!-- ===== SUPABASE JS v2 CDN ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+    (function() {
+        const SUPABASE_URL  = 'https://raizdvyzlvlpmhhgltzj.supabase.co';
+        const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhaXpkdnl6bHZscG1oaGdsdHpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyOTc3OTMsImV4cCI6MjA5NDg3Mzc5M30.-cor13ke4-iv_Z5Ry6SmgC7DpZ9k0uLM8fkdSCQzhoo';
+
+        // تهيئة Supabase client
+        window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+        console.log('Supabase Connected Successfully ✅');
+
+        // تحميل المنتجات من Supabase ودمجها مع localStorage
+        async function loadProductsFromSupabase() {
+            try {
+                const { data, error } = await window.supabaseClient
+                    .from('products')
+                    .select('*');
+
+                if (error) { console.warn('Supabase fetch error:', error.message); return; }
+                if (!data || data.length === 0) {
+                    // لو Supabase فارغة، ارفع المنتجات من localStorage
+                    const localProds = JSON.parse(localStorage.getItem('fahd_products')) || [];
+                    if (localProds.length > 0) {
+                        for (const p of localProds) {
+                            const { error: upsertErr } = await window.supabaseClient
+                                .from('products')
+                                .upsert([{
+                                    id: String(p.id || ''),
+                                    name: String(p.name || ''),
+                                    price: Number(p.price) || 0,
+                                    image: String(p.img || p.image || ''),
+                                    category: String(p.category || ''),
+                                    brand: String(p.brand || ''),
+                                    product_desc: String(p.desc || ''),
+                                    old_price: p.oldPrice ? Number(p.oldPrice) : null
+                                }], { onConflict: 'id' });
+                            if (upsertErr) console.warn('Upsert error:', upsertErr.message);
+                        }
+                        console.log('Seed products uploaded to Supabase:', localProds.length);
+                    }
+                    return;
+                }
+
+                // تحويل بيانات Supabase مباشرة — brand و desc موجودين فيها
+                const localProds = JSON.parse(localStorage.getItem('fahd_products')) || [];
+                const merged = data.map(sp => {
+                    const local = localProds.find(lp => lp.id === sp.id) || {};
+                    return {
+                        id: sp.id,
+                        name: sp.name,
+                        price: sp.price,
+                        img: sp.image || local.img || '',
+                        category: sp.category || local.category || '',
+                        brand: sp.brand || local.brand || '',
+                        desc: sp.product_desc || local.desc || '',
+                        oldPrice: sp.old_price || local.oldPrice || null
+                    };
+                });
+
+                // إضافة منتجات localStorage غير موجودة في Supabase
+                localProds.forEach(lp => {
+                    if (!merged.find(m => m.id === lp.id)) merged.push(lp);
+                });
+
+                localStorage.setItem('fahd_products', JSON.stringify(merged));
+
+                // تحديث الواجهة
+                if (window.ui) {
+                    if (window.ui.currentBrandContext) window.ui.bootBrandCatalogView(window.ui.currentBrandContext);
+                    if (window.admin) window.admin.refreshDashboardState();
+                }
+                console.log('Products loaded from Supabase:', merged.length);
+            } catch(err) {
+                console.warn('Supabase load error:', err);
+            }
+        }
+
+        // تنفيذ التحميل بعد تجهيز الصفحة
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadProductsFromSupabase);
+        } else {
+            loadProductsFromSupabase();
+        }
+    })();
+    </script>
 </body>
 </html>
